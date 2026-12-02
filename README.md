@@ -20,14 +20,15 @@
 - Maria Clara 
 - Thiago Coutinho
 
-# Professores
+## Professores
+
 - Fernando Macedo
 
 ## Funcionalidades
 - **Transações com categorização automática**: receitas e despesas com filtros, busca sem acentos e totais, regras personalizadas.
 - **Contas a pagar e receber**: situação pendente, paga ou vencida, registro de pagamento que lança a transação sozinho, estorno, contas recorrentes.
 - **Dashboard e fluxo de caixa**: saldo, receitas, despesas, lucro e margem do mês, evolução dos últimos 6 meses, despesas por categoria, projeção de saldo.
-- **Relatórioss em PDF e Excel**: receitas, despesas, fluxo de caixa, contas, categorias, comparativo mensal, DRE, inadimplência e projeção.
+- **Relatórios em PDF e Excel**: receitas, despesas, fluxo de caixa, contas, categorias, comparativo mensal, DRE, inadimplência e projeção.
 - **Metas e indicadores**: metas de faturamento, teto de despesas, lucro, margem, crescimento e inadimplência.
 - **Segurança**: verificação em duas etapas (MFA), bloqueio após 5 tentativas falhas, auditoria, exportação de dados, anonimização e backup.
 
@@ -149,7 +150,7 @@ altusfinance-6sem/
 ├── scripts/
 ├── tests/
 ├── .env.example
-├── ETAPAS.md
+├── LICENSE.md
 ├── README.md
 ├── package.json
 ├── tsconfig.json
@@ -159,3 +160,7 @@ altusfinance-6sem/
 ├── vite.config.mts
 └── vitest.config.mts
 ```
+
+## Licença
+
+Distribuído sob a licença MIT. Veja [LICENSE.md](LICENSE.md).
