@@ -1,0 +1,353 @@
+/* Metas financeiras */
+
+.mt-badge {
+  gap: var(--space-1);
+  flex: none;
+}
+
+/* Barra de progresso */
+.mt-barra {
+  position: relative;
+  height: 12px;
+  border-radius: var(--radius-pill);
+  background: var(--color-neutral-soft);
+  overflow: hidden;
+}
+
+.mt-barra--compacta {
+  height: 8px;
+}
+
+.mt-barra__preenchimento {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--color-text-subtle);
+  transition: width 0.3s ease;
+}
+
+.mt-barra--ok .mt-barra__preenchimento {
+  background: var(--color-primary);
+}
+
+.mt-barra--risco .mt-barra__preenchimento {
+  background: #c4621d;
+}
+
+/* Listras na ponta indicam progresso acima de 100% */
+.mt-barra__excesso {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 18px;
+  height: 100%;
+  background: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.55) 0 3px, transparent 3px 6px);
+}
+
+/* Grade de cards */
+.mt-grade {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mt-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  height: 100%;
+  padding: var(--space-8) var(--space-8) var(--space-6);
+}
+
+.mt-card--arquivada {
+  border-style: dashed;
+  background: var(--color-surface-muted);
+}
+
+.mt-card__topo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.mt-card__titulo {
+  font-size: var(--text-xl);
+  font-weight: var(--weight-semibold);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.mt-card__periodo {
+  margin-top: var(--space-1);
+  color: var(--color-text-muted);
+}
+
+.mt-card__lado {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex: none;
+}
+
+.mt-card__valores {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+}
+
+.mt-card__realizado {
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-bold);
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.mt-card__alvo {
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.mt-card__percentual {
+  font-size: var(--text-lg);
+}
+
+.mt-card__nota {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.mt-card__escopo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.mt-card__componentes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.mt-card__componentes div {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.mt-card__componentes dd {
+  margin: 0;
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.mt-card__rodape {
+  margin-top: auto;
+}
+
+/* Barra de filtros */
+.mt-filtros {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.mt-filtros .field {
+  min-width: 200px;
+}
+
+.mt-filtros__resumo {
+  margin-left: auto;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+/* Formulário */
+.mt-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.mt-form__ajuda {
+  margin-top: calc(-1 * var(--space-3));
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.mt-form__periodo {
+  margin: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  min-width: 0;
+}
+
+.mt-form__periodo legend {
+  padding: 0 var(--space-1);
+}
+
+.mt-form__periodo-campos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.mt-form__resumo-periodo {
+  margin-top: var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+/* Indicadores de desempenho */
+.mt-indicadores {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin: 0;
+}
+
+.mt-indicador {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-4) var(--space-5);
+  background: var(--color-surface-muted);
+  border-radius: var(--radius-md);
+}
+
+.mt-indicador dt {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+}
+
+.mt-indicador dd {
+  margin: 0;
+}
+
+.mt-indicador__valor {
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+.mt-indicador__valor--indisponivel {
+  font-size: var(--text-lg);
+  color: var(--color-text-muted);
+}
+
+.mt-indicador__nota {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.mt-metodologia {
+  margin-top: var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.mt-metodologia summary {
+  cursor: pointer;
+  color: var(--color-primary);
+  font-weight: var(--weight-medium);
+}
+
+.mt-metodologia ul {
+  margin: var(--space-2) 0 0;
+  padding-left: var(--space-5);
+}
+
+/* Card "Metas em andamento" do Dashboard */
+.db-card-metas {
+  display: flex;
+  flex-direction: column;
+}
+
+.mt-resumo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mt-resumo__item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.mt-resumo__linha {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+}
+
+.mt-resumo__titulo {
+  font-weight: var(--weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+.mt-resumo__valores {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Esqueleto */
+.mt-skeleton-card {
+  min-height: 260px;
+}
+
+/* Responsivo */
+@media (max-width: 1200px) {
+  .mt-grade,
+  .mt-indicadores {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .mt-grade,
+  .mt-indicadores,
+  .mt-form__periodo-campos {
+    grid-template-columns: 1fr;
+  }
+
+  .mt-card {
+    padding: var(--space-5);
+  }
+
+  .mt-card__realizado {
+    font-size: var(--text-xl);
+  }
+
+  .mt-filtros .field {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .mt-filtros__resumo {
+    margin-left: 0;
+    width: 100%;
+  }
+}

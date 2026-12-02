@@ -1,0 +1,338 @@
+/* Usuários e Auditoria (base de tabela e filtros em transacoes.css) */
+
+.adm-nota {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+/* Cards de perfis */
+.usr-perfis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-5);
+}
+
+.usr-perfil {
+  padding: var(--space-6) var(--space-8);
+}
+
+.usr-perfil__titulo {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  margin-bottom: var(--space-2);
+}
+
+.usr-perfil__texto {
+  color: var(--color-text-muted);
+  line-height: 1.6;
+}
+
+/* Filtros */
+.usr-filtros,
+.aud-filtros {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)) minmax(140px, 1fr);
+  align-items: end;
+  gap: var(--space-5) var(--space-6);
+}
+
+.aud-filtros {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(140px, 1fr);
+}
+
+.aud-filtros__busca {
+  grid-column: span 2;
+}
+
+/* Tabela de usuários */
+.usr-nome {
+  font-weight: var(--weight-semibold);
+}
+
+.usr-nome__texto {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.usr-voce {
+  font-weight: var(--weight-regular);
+}
+
+.usr-flags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-top: var(--space-1);
+}
+
+.usr-flags:empty {
+  display: none;
+}
+
+.usr-flags .badge {
+  gap: var(--space-1);
+  font-size: var(--text-xs);
+}
+
+.usr-email {
+  overflow-wrap: anywhere;
+}
+
+.usr-perfil-select {
+  min-height: 44px;
+  width: auto;
+  min-width: 170px;
+}
+
+.usr-acesso {
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.usr-linha--inativa .usr-nome__texto,
+.usr-linha--inativa .usr-email {
+  color: var(--color-text-muted);
+}
+
+.usr-acoes {
+  align-items: center;
+}
+
+/* Formulário e senha temporária */
+.usr-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.usr-senha {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--color-surface-muted);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.usr-senha__valor {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-xl);
+  letter-spacing: 0.06em;
+  color: var(--color-text);
+  word-break: break-all;
+  user-select: all;
+}
+
+/* Tabela de auditoria */
+.aud-data {
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.aud-usuario {
+  white-space: nowrap;
+}
+
+.aud-registro {
+  overflow-wrap: anywhere;
+}
+
+.aud-resumo code {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+
+/* Detalhe */
+.aud-meta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3) var(--space-6);
+  margin: 0;
+}
+
+.aud-meta dt {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.aud-meta dd {
+  margin: 0;
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+
+.aud-meta__sub {
+  display: block;
+  font-size: var(--text-sm);
+}
+
+.aud-meta__largo {
+  grid-column: 1 / -1;
+}
+
+.aud-meta__ua {
+  font-size: var(--text-sm);
+}
+
+.aud-diff-wrap {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.aud-diff {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.aud-diff th,
+.aud-diff td {
+  padding: var(--space-2) var(--space-3);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.aud-diff thead th {
+  background: var(--color-surface-muted);
+  color: var(--color-text-muted);
+  font-weight: var(--weight-medium);
+}
+
+.aud-diff tbody tr + tr > * {
+  border-top: 1px solid var(--color-border);
+}
+
+.aud-diff tbody th {
+  font-weight: var(--weight-medium);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.aud-diff__campo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.aud-diff__alterado {
+  background: var(--color-warning-soft);
+}
+
+.aud-diff__alterado th {
+  color: var(--color-warning-text);
+  font-weight: var(--weight-semibold);
+}
+
+.aud-diff__antes {
+  color: var(--color-expense-hover);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+.aud-diff__depois {
+  color: var(--color-primary-hover);
+  font-weight: var(--weight-semibold);
+}
+
+.aud-legenda {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+}
+
+.aud-json summary {
+  cursor: pointer;
+  color: var(--color-primary);
+  font-size: var(--text-sm);
+}
+
+.aud-json__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+.aud-json__titulo {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  margin-bottom: var(--space-1);
+}
+
+.aud-json pre {
+  margin: 0;
+  max-height: 260px;
+  overflow: auto;
+  padding: var(--space-3);
+  background: var(--color-surface-muted);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* Responsivo */
+@media (max-width: 1100px) {
+  .usr-filtros,
+  .aud-filtros {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .aud-filtros__busca {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 960px) {
+  .usr-perfis {
+    grid-template-columns: 1fr;
+    gap: var(--space-3);
+  }
+
+  .usr-perfil {
+    padding: var(--space-4) var(--space-5);
+  }
+}
+
+@media (max-width: 720px) {
+  .usr-filtros,
+  .aud-filtros,
+  .aud-meta,
+  .aud-json__grid {
+    grid-template-columns: 1fr;
+  }
+
+  /* Linhas viram cartões */
+  .usr-tabela .usr-nome,
+  .usr-tabela .usr-email,
+  .aud-tabela .aud-registro,
+  .aud-tabela .aud-resumo {
+    grid-column: 1 / -1;
+  }
+
+  .usr-tabela .usr-email,
+  .usr-tabela .usr-acesso {
+    font-size: var(--text-sm);
+  }
+
+  .usr-perfil-select {
+    width: 100%;
+  }
+
+  .aud-tabela .aud-data {
+    font-size: var(--text-sm);
+  }
+
+  .aud-tabela .aud-ver {
+    text-align: left !important;
+  }
+}

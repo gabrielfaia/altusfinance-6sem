@@ -1,0 +1,360 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Perfil {
+  ADMIN
+  GESTOR
+  FINANCEIRO
+}
+
+enum TipoMovimentacao {
+  RECEITA
+  DESPESA
+}
+
+enum FormaPagamento {
+  PIX
+  DINHEIRO
+  CARTAO_CREDITO
+  CARTAO_DEBITO
+  BOLETO
+  TRANSFERENCIA
+  OUTRO
+}
+
+enum TipoConta {
+  PAGAR
+  RECEBER
+}
+
+enum StatusConta {
+  PENDENTE
+  PAGO
+  VENCIDO
+}
+
+enum Periodicidade {
+  SEMANAL
+  MENSAL
+  TRIMESTRAL
+  ANUAL
+}
+
+enum TipoRelatorio {
+  RECEITAS
+  DESPESAS
+  FLUXO_CAIXA
+  DRE
+  COMPARATIVO_MENSAL
+  INADIMPLENCIA
+  CONTAS_PAGAR
+  CONTAS_RECEBER
+  CATEGORIAS
+  PROJECAO
+}
+
+enum FormatoRelatorio {
+  PDF
+  XLSX
+}
+
+enum StatusRelatorio {
+  AGUARDANDO_APROVACAO
+  APROVADO
+  REJEITADO
+}
+
+/// Unidade e sentido são derivados do tipo (goals.calculo.ts)
+enum TipoMeta {
+  FATURAMENTO
+  TETO_DESPESAS
+  MARGEM_LUCRO
+  INADIMPLENCIA
+  /// Não usado; recusado pela API
+  OUTRO
+  LUCRO
+  CRESCIMENTO_RECEITA
+}
+
+enum UnidadeMeta {
+  MOEDA
+  PERCENTUAL
+}
+
+enum SentidoMeta {
+  MAIOR_MELHOR
+  MENOR_MELHOR
+}
+
+enum AcaoAuditoria {
+  CRIACAO
+  EDICAO
+  EXCLUSAO
+  EXPORTACAO
+  LOGIN
+  LOGIN_FALHA
+  LOGIN_BLOQUEADO
+  LOGOUT
+  ALTERACAO_PERFIL
+  DESATIVACAO
+  REATIVACAO
+  APROVACAO
+  REJEICAO
+  BAIXA
+  MFA_ATIVADO
+  MFA_RECUPERACAO_USADA
+  SENHA_REDEFINIDA
+  SENHA_ALTERADA
+  DESBLOQUEIO
+  MFA_RESETADO
+  ESTORNO
+  ANONIMIZACAO
+}
+
+model User {
+  id               Int       @id @default(autoincrement())
+  nome             String    @db.VarChar(120)
+  /// Sempre gravado em minúsculas pela aplicação
+  email            String    @unique @db.VarChar(160)
+  senhaHash        String    @db.VarChar(255)
+  perfil           Perfil    @default(FINANCEIRO)
+  ativo            Boolean   @default(true)
+  tentativasFalhas Int       @default(0)
+  bloqueadoAte     DateTime?
+  ultimoAcesso     DateTime?
+  mfaAtivo         Boolean   @default(false)
+  /// Criptografado com AES-256-GCM
+  mfaSecret        String?   @db.VarChar(255)
+  /// Último passo TOTP aceito (impede reutilizar o mesmo código)
+  mfaUltimoPasso   Int?
+  /// Vai no JWT; incrementar derruba todas as sessões do usuário
+  sessaoVersao     Int       @default(0)
+  /// Senha temporária: deve ser trocada no próximo acesso
+  trocarSenha      Boolean   @default(false)
+  /// Anonimização irreversível (LGPD)
+  anonimizadoEm    DateTime?
+  /// Mantida por gatilho do banco, só para busca
+  buscaNormalizada String?
+  criadoEm         DateTime  @default(now())
+  atualizadoEm     DateTime  @updatedAt
+
+  codigosRecuperacao  MfaRecoveryCode[]
+  transacoes          Transaction[]
+  contas              Account[]
+  metas               Goal[]
+  relatoriosGerados   Report[]      @relation("RelatorioGeradoPor")
+  relatoriosDecididos Report[]      @relation("RelatorioDecididoPor")
+  logsAuditoria       AuditLog[]
+
+  @@map("usuarios")
+}
+
+model MfaRecoveryCode {
+  id         Int       @id @default(autoincrement())
+  usuarioId  Int
+  /// SHA-256
+  codigoHash String    @db.VarChar(64)
+  usadoEm    DateTime?
+  criadoEm   DateTime  @default(now())
+
+  usuario User @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@unique([usuarioId, codigoHash])
+  @@map("codigos_recuperacao_mfa")
+}
+
+model Category {
+  id           Int              @id @default(autoincrement())
+  nome         String           @db.VarChar(80)
+  tipo         TipoMovimentacao
+  ativa        Boolean          @default(true)
+  criadoEm     DateTime         @default(now())
+  atualizadoEm DateTime         @updatedAt
+
+  regras     CategoryRule[]
+  transacoes Transaction[]
+  contas     Account[]
+  metas      Goal[]
+
+  @@unique([nome, tipo])
+  @@map("categorias")
+}
+
+model CategoryRule {
+  id           Int      @id @default(autoincrement())
+  /// Normalizada pela aplicação (minúsculas, sem acentos)
+  palavraChave String   @unique @db.VarChar(80)
+  categoriaId  Int
+  prioridade   Int      @default(0)
+  ativa        Boolean  @default(true)
+  criadoEm     DateTime @default(now())
+  atualizadoEm DateTime @updatedAt
+
+  categoria  Category      @relation(fields: [categoriaId], references: [id])
+  transacoes Transaction[]
+
+  @@index([categoriaId])
+  @@map("regras_categoria")
+}
+
+model Transaction {
+  id             Int              @id @default(autoincrement())
+  tipo           TipoMovimentacao
+  valor          Decimal          @db.Decimal(14, 2)
+  data           DateTime         @db.Date
+  descricao      String           @db.VarChar(255)
+  categoriaId    Int
+  formaPagamento FormaPagamento?
+  observacoes    String?
+  /// Regra que sugeriu a categoria (null = escolhida manualmente)
+  regraId        Int?
+  criadoPorId    Int
+  criadoEm       DateTime         @default(now())
+  atualizadoEm   DateTime         @updatedAt
+  /// Soft delete
+  excluidoEm     DateTime?
+  /// Mantida por gatilho do banco, só para busca
+  buscaNormalizada String?
+
+  categoria  Category      @relation(fields: [categoriaId], references: [id])
+  regra      CategoryRule? @relation(fields: [regraId], references: [id])
+  criadoPor  User          @relation(fields: [criadoPorId], references: [id])
+  /// Conta cuja baixa gerou esta transação
+  contaOrigem Account?
+
+  @@index([data])
+  @@index([tipo, data])
+  @@index([categoriaId])
+  @@index([excluidoEm])
+  @@map("transacoes")
+}
+
+model Account {
+  id            Int            @id @default(autoincrement())
+  tipo          TipoConta
+  descricao     String         @db.VarChar(255)
+  /// Fornecedor (a pagar) ou cliente (a receber)
+  contraparte   String         @db.VarChar(150)
+  valor         Decimal        @db.Decimal(14, 2)
+  vencimento    DateTime       @db.Date
+  /// Gravado só como PENDENTE ou PAGO; VENCIDO é calculado na leitura
+  status        StatusConta    @default(PENDENTE)
+  categoriaId   Int?
+  recorrente    Boolean        @default(false)
+  periodicidade Periodicidade?
+  /// Dia de referência da série (1-31), ajustado nos meses mais curtos
+  diaRecorrencia Int?
+  /// Conta cuja baixa gerou esta ocorrência
+  recorrenciaOrigemId Int?     @unique
+  observacoes   String?
+  pagoEm        DateTime?      @db.Date
+  /// Transação criada na baixa
+  transacaoId   Int?           @unique
+  criadoPorId   Int
+  criadoEm      DateTime       @default(now())
+  atualizadoEm  DateTime       @updatedAt
+  excluidoEm    DateTime?
+  /// Mantida por gatilho do banco, só para busca
+  buscaNormalizada String?
+
+  categoria          Category?    @relation(fields: [categoriaId], references: [id])
+  transacao          Transaction? @relation(fields: [transacaoId], references: [id])
+  criadoPor          User         @relation(fields: [criadoPorId], references: [id])
+  recorrenciaOrigem  Account?     @relation("RecorrenciaConta", fields: [recorrenciaOrigemId], references: [id])
+  recorrenciaProxima Account?     @relation("RecorrenciaConta")
+
+  @@index([tipo, status, vencimento])
+  @@index([vencimento])
+  @@index([excluidoEm])
+  @@map("contas")
+}
+
+model Goal {
+  id            Int         @id @default(autoincrement())
+  titulo        String      @db.VarChar(120)
+  tipo          TipoMeta
+  unidade       UnidadeMeta @default(MOEDA)
+  sentido       SentidoMeta @default(MAIOR_MELHOR)
+  /// R$ ou %, conforme `unidade`
+  valorAlvo     Decimal     @db.Decimal(14, 2)
+  periodoInicio DateTime    @db.Date
+  periodoFim    DateTime    @db.Date
+  descricao     String?
+  /// Escopo opcional: categoria de receita (FATURAMENTO) ou de despesa (TETO_DESPESAS)
+  categoriaId   Int?
+  /// false = arquivada
+  ativa         Boolean     @default(true)
+  criadoPorId   Int
+  criadoEm      DateTime    @default(now())
+  atualizadoEm  DateTime    @updatedAt
+
+  criadoPor User      @relation(fields: [criadoPorId], references: [id])
+  categoria Category? @relation(fields: [categoriaId], references: [id])
+
+  @@index([periodoInicio, periodoFim])
+  @@index([categoriaId])
+  @@map("metas")
+}
+
+model Report {
+  id              Int              @id @default(autoincrement())
+  titulo          String           @db.VarChar(160)
+  tipo            TipoRelatorio
+  formato         FormatoRelatorio
+  periodoInicio   DateTime         @db.Date
+  periodoFim      DateTime         @db.Date
+  filtros         Json?
+  /// Dados congelados na geração; o PDF/XLSX é montado a partir deles a cada download
+  dados           Json?
+  /// Não usado
+  arquivoPath     String?          @db.VarChar(500)
+  status          StatusRelatorio  @default(AGUARDANDO_APROVACAO)
+  motivoRejeicao  String?
+  geradoPorId     Int
+  decididoPorId   Int?
+  decididoEm      DateTime?
+  criadoEm        DateTime         @default(now())
+  atualizadoEm    DateTime         @updatedAt
+
+  geradoPor   User  @relation("RelatorioGeradoPor", fields: [geradoPorId], references: [id])
+  decididoPor User? @relation("RelatorioDecididoPor", fields: [decididoPorId], references: [id])
+
+  @@index([status])
+  @@index([criadoEm])
+  @@index([geradoPorId])
+  @@map("relatorios")
+}
+
+/// Somente inserção pela aplicação
+model AuditLog {
+  id           Int           @id @default(autoincrement())
+  /// null quando o autor é desconhecido (ex.: login com e-mail inexistente)
+  usuarioId    Int?
+  /// Preserva o histórico mesmo se o usuário mudar
+  usuarioEmail String?       @db.VarChar(160)
+  acao         AcaoAuditoria
+  entidade     String        @db.VarChar(60)
+  entidadeId   String?       @db.VarChar(60)
+  descricao    String?       @db.VarChar(255)
+  dadosAntes   Json?
+  dadosDepois  Json?
+  ip           String?       @db.VarChar(45)
+  userAgent    String?       @db.VarChar(255)
+  criadoEm     DateTime      @default(now())
+  /// Mantida por gatilho do banco, só para busca
+  buscaNormalizada String?
+
+  usuario User? @relation(fields: [usuarioId], references: [id])
+
+  @@index([criadoEm])
+  @@index([usuarioId])
+  @@index([acao])
+  @@index([entidade, entidadeId])
+  @@map("logs_auditoria")
+}
